@@ -59,11 +59,13 @@ the test suite — shares the exact same rule set.
 
 - [`docs/demand.md`](docs/demand.md) — requirements specification; the rules
   enforced by `sql/02_triggers.sql` all trace back to it
-- `docs/01-entities-and-relations.md` & `docs/02-er-diagram.md` — conceptual
+- [`docs/01-entities-and-relations.md`](docs/01-entities-and-relations.md) &
+  [`docs/02-er-diagram.md`](docs/02-er-diagram.md) — conceptual
   model (entities, relations and the Chen ER diagram)
 - [`docs/03-relational-schema.md`](docs/03-relational-schema.md) — the
   relational schema that `sql/01_schema.sql` implements
-- `docs/04-functional-dependencies.md` & `docs/05-normalization-bcnf.md` —
+- [`docs/04-functional-dependencies.md`](docs/04-functional-dependencies.md) &
+  [`docs/05-normalization-bcnf.md`](docs/05-normalization-bcnf.md) —
   functional dependencies and the BCNF decomposition rationale
 
 ## Database (②)
