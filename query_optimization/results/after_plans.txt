@@ -1,0 +1,331 @@
+Role 4 benchmark: after
+PostgreSQL server version: 170012
+
+==============================================================================
+Q1: Peak demand by date and hour
+==============================================================================
+Limit  (cost=8663.48..8663.61 rows=50 width=64) (actual time=71.928..71.945 rows=50 loops=1)
+  Output: s_1.slot_date, ((EXTRACT(hour FROM s_1.start_time))::integer), (count(DISTINCT b.booking_id)), (sum(COALESCE((CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), 0))), ((sum((sum(v_1.capacity))))::bigint), (round(((100.0 * (sum(COALESCE((CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), 0)))::numeric) / NULLIF(sum((sum(v_1.capacity))), '0'::numeric)), 2))
+  Buffers: shared hit=4664
+  CTE params
+    ->  Result  (cost=0.00..0.02 rows=1 width=8) (actual time=0.005..0.005 rows=1 loops=1)
+          Output: (CURRENT_DATE - 30), (CURRENT_DATE - 1)
+  ->  Sort  (cost=8663.46..8666.38 rows=1168 width=64) (actual time=71.927..71.939 rows=50 loops=1)
+        Output: s_1.slot_date, ((EXTRACT(hour FROM s_1.start_time))::integer), (count(DISTINCT b.booking_id)), (sum(COALESCE((CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), 0))), ((sum((sum(v_1.capacity))))::bigint), (round(((100.0 * (sum(COALESCE((CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), 0)))::numeric) / NULLIF(sum((sum(v_1.capacity))), '0'::numeric)), 2))
+        Sort Key: (round(((100.0 * (sum(COALESCE((CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), 0)))::numeric) / NULLIF(sum((sum(v_1.capacity))), '0'::numeric)), 2)) DESC, (sum(COALESCE((CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), 0))) DESC, s_1.slot_date, ((EXTRACT(hour FROM s_1.start_time))::integer)
+        Sort Method: top-N heapsort  Memory: 31kB
+        Buffers: shared hit=4664
+        ->  GroupAggregate  (cost=8320.47..8624.66 rows=1168 width=64) (actual time=66.384..71.601 rows=480 loops=1)
+              Output: s_1.slot_date, ((EXTRACT(hour FROM s_1.start_time))::integer), count(DISTINCT b.booking_id), sum(COALESCE((CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), 0)), (sum((sum(v_1.capacity))))::bigint, round(((100.0 * (sum(COALESCE((CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), 0)))::numeric) / NULLIF(sum((sum(v_1.capacity))), '0'::numeric)), 2)
+              Group Key: s_1.slot_date, ((EXTRACT(hour FROM s_1.start_time))::integer)
+              Buffers: shared hit=4652
+              ->  Sort  (cost=8320.47..8365.82 rows=18138 width=24) (actual time=66.343..67.050 rows=13094 loops=1)
+                    Output: s_1.slot_date, ((EXTRACT(hour FROM s_1.start_time))::integer), b.booking_id, (CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), (sum(v_1.capacity))
+                    Sort Key: s_1.slot_date, ((EXTRACT(hour FROM s_1.start_time))::integer), b.booking_id
+                    Sort Method: quicksort  Memory: 896kB
+                    Buffers: shared hit=4652
+                    ->  Hash Left Join  (cost=6432.73..7037.51 rows=18138 width=24) (actual time=54.667..58.346 rows=13094 loops=1)
+                          Output: s_1.slot_date, ((EXTRACT(hour FROM s_1.start_time))::integer), b.booking_id, (CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END), (sum(v_1.capacity))
+                          Hash Cond: (s_1.slot_id = bs.slot_id)
+                          Buffers: shared hit=4652
+                          ->  HashAggregate  (cost=1115.97..1291.17 rows=11680 width=28) (actual time=16.877..17.420 rows=960 loops=1)
+                                Output: s_1.slot_id, s_1.slot_date, (EXTRACT(hour FROM s_1.start_time))::integer, sum(v_1.capacity), s_1.start_time
+                                Group Key: s_1.slot_id
+                                Batches: 1  Memory Usage: 465kB
+                                Buffers: shared hit=11
+                                ->  Nested Loop  (cost=0.29..823.92 rows=58410 width=20) (actual time=0.082..8.374 rows=43200 loops=1)
+                                      Output: s_1.slot_id, s_1.slot_date, s_1.start_time, v_1.capacity
+                                      Buffers: shared hit=11
+                                      ->  Nested Loop  (cost=0.29..92.23 rows=1298 width=16) (actual time=0.042..0.438 rows=960 loops=1)
+                                            Output: s_1.slot_id, s_1.slot_date, s_1.start_time
+                                            Buffers: shared hit=10
+                                            ->  CTE Scan on params p_1  (cost=0.00..0.02 rows=1 width=8) (actual time=0.008..0.009 rows=1 loops=1)
+                                                  Output: p_1.date_from, p_1.date_to
+                                            ->  Index Only Scan using ix_timeslot_date_cover_role4 on role4_bench."TimeSlot" s_1  (cost=0.29..79.23 rows=1298 width=16) (actual time=0.032..0.316 rows=960 loops=1)
+                                                  Output: s_1.slot_date, s_1.start_time, s_1.slot_id, s_1.bookable
+                                                  Index Cond: ((s_1.slot_date >= p_1.date_from) AND (s_1.slot_date <= p_1.date_to))
+                                                  Filter: s_1.bookable
+                                                  Rows Removed by Filter: 480
+                                                  Heap Fetches: 0
+                                                  Buffers: shared hit=10
+                                      ->  Materialize  (cost=0.00..1.68 rows=45 width=4) (actual time=0.000..0.002 rows=45 loops=960)
+                                            Output: v_1.capacity
+                                            Buffers: shared hit=1
+                                            ->  Seq Scan on role4_bench."Venue" v_1  (cost=0.00..1.45 rows=45 width=4) (actual time=0.033..0.039 rows=45 loops=1)
+                                                  Output: v_1.capacity
+                                                  Buffers: shared hit=1
+                          ->  Hash  (cost=5081.46..5081.46 rows=18824 width=12) (actual time=37.692..37.697 rows=13470 loops=1)
+                                Output: b.booking_id, bs.slot_id, (CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END)
+                                Buckets: 32768  Batches: 1  Memory Usage: 835kB
+                                Buffers: shared hit=4641
+                                ->  Hash Join  (cost=2527.73..5081.46 rows=18824 width=12) (actual time=10.893..34.846 rows=13470 loops=1)
+                                      Output: b.booking_id, bs.slot_id, CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END
+                                      Inner Unique: true
+                                      Hash Cond: (b.venue_id = v.venue_id)
+                                      Buffers: shared hit=4641
+                                      ->  Hash Join  (cost=2525.71..5025.38 rows=18824 width=14) (actual time=10.825..31.385 rows=13470 loops=1)
+                                            Output: b.booking_id, b.venue_id, b.booking_type, bs.slot_id
+                                            Hash Cond: (b.booking_id = bs.booking_id)
+                                            Buffers: shared hit=4640
+                                            ->  Index Only Scan using ix_booking_active_venue_cover_role4 on role4_bench."Booking" b  (cost=0.29..2059.04 rows=67383 width=10) (actual time=0.033..9.652 rows=67800 loops=1)
+                                                  Output: b.venue_id, b.booking_id, b.booking_type
+                                                  Heap Fetches: 0
+                                                  Buffers: shared hit=262
+                                            ->  Hash  (cost=2211.15..2211.15 rows=25142 width=8) (actual time=10.677..10.679 rows=18059 loops=1)
+                                                  Output: bs.booking_id, bs.slot_id
+                                                  Buckets: 32768  Batches: 1  Memory Usage: 962kB
+                                                  Buffers: shared hit=4378
+                                                  ->  Nested Loop  (cost=0.71..2211.15 rows=25142 width=8) (actual time=0.080..7.635 rows=18059 loops=1)
+                                                        Output: bs.booking_id, bs.slot_id
+                                                        Buffers: shared hit=4378
+                                                        ->  Nested Loop  (cost=0.29..98.72 rows=1947 width=4) (actual time=0.025..0.390 rows=1440 loops=1)
+                                                              Output: s.slot_id
+                                                              Buffers: shared hit=10
+                                                              ->  CTE Scan on params p  (cost=0.00..0.02 rows=1 width=8) (actual time=0.001..0.002 rows=1 loops=1)
+                                                                    Output: p.date_from, p.date_to
+                                                              ->  Index Only Scan using ix_timeslot_date_cover_role4 on role4_bench."TimeSlot" s  (cost=0.29..79.23 rows=1947 width=8) (actual time=0.023..0.249 rows=1440 loops=1)
+                                                                    Output: s.slot_date, s.start_time, s.slot_id, s.bookable
+                                                                    Index Cond: ((s.slot_date >= p.date_from) AND (s.slot_date <= p.date_to))
+                                                                    Heap Fetches: 0
+                                                                    Buffers: shared hit=10
+                                                        ->  Index Only Scan using ix_bookingslot_slot_cover_role4 on role4_bench."BookingSlot" bs  (cost=0.42..0.89 rows=19 width=8) (actual time=0.002..0.003 rows=13 loops=1440)
+                                                              Output: bs.slot_id, bs.booking_id
+                                                              Index Cond: (bs.slot_id = s.slot_id)
+                                                              Heap Fetches: 0
+                                                              Buffers: shared hit=4368
+                                      ->  Hash  (cost=1.45..1.45 rows=45 width=6) (actual time=0.052..0.052 rows=45 loops=1)
+                                            Output: v.venue_id, v.capacity
+                                            Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                            Buffers: shared hit=1
+                                            ->  Seq Scan on role4_bench."Venue" v  (cost=0.00..1.45 rows=45 width=6) (actual time=0.031..0.037 rows=45 loops=1)
+                                                  Output: v.venue_id, v.capacity
+                                                  Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=586
+Planning Time: 31.471 ms
+Execution Time: 73.059 ms
+
+==============================================================================
+Q2: Venue utilization ranking
+==============================================================================
+Sort  (cost=8016.56..8017.35 rows=315 width=128) (actual time=185.219..185.237 rows=45 loops=1)
+  Output: a.venue_name, a.type_name, a.capacity, a.bookable_half_hours, (COALESCE((count(DISTINCT bs.slot_id)), '0'::bigint)), (COALESCE((sum(CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END)), '0'::bigint)), (round(((100.0 * (COALESCE((count(DISTINCT bs.slot_id)), '0'::bigint))::numeric) / (NULLIF(a.bookable_half_hours, 0))::numeric), 2)), (round(((100.0 * (COALESCE((sum(CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END)), '0'::bigint))::numeric) / (NULLIF(a.seat_half_hours_available, 0))::numeric), 2)), a.venue_id
+  Sort Key: (round(((100.0 * (COALESCE((sum(CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END)), '0'::bigint))::numeric) / (NULLIF(a.seat_half_hours_available, 0))::numeric), 2)) DESC NULLS LAST, (round(((100.0 * (COALESCE((count(DISTINCT bs.slot_id)), '0'::bigint))::numeric) / (NULLIF(a.bookable_half_hours, 0))::numeric), 2)) DESC NULLS LAST, a.venue_id
+  Sort Method: quicksort  Memory: 29kB
+  Buffers: shared hit=13417
+  CTE params
+    ->  Result  (cost=0.00..0.02 rows=1 width=8) (actual time=0.003..0.004 rows=1 loops=1)
+          Output: (CURRENT_DATE - 90), (CURRENT_DATE - 1)
+  ->  Hash Right Join  (cost=7755.20..8003.47 rows=315 width=128) (actual time=168.489..185.142 rows=45 loops=1)
+        Output: a.venue_name, a.type_name, a.capacity, a.bookable_half_hours, COALESCE((count(DISTINCT bs.slot_id)), '0'::bigint), COALESCE((sum(CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END)), '0'::bigint), round(((100.0 * (COALESCE((count(DISTINCT bs.slot_id)), '0'::bigint))::numeric) / (NULLIF(a.bookable_half_hours, 0))::numeric), 2), round(((100.0 * (COALESCE((sum(CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END)), '0'::bigint))::numeric) / (NULLIF(a.seat_half_hours_available, 0))::numeric), 2), a.venue_id
+        Hash Cond: (b.venue_id = a.venue_id)
+        Buffers: shared hit=13414
+        ->  GroupAggregate  (cost=6417.99..6653.74 rows=45 width=18) (actual time=108.428..124.921 rows=45 loops=1)
+              Output: b.venue_id, count(DISTINCT bs.slot_id), sum(CASE WHEN (b.booking_type = 'GROUP'::booking_category) THEN v.capacity ELSE 1 END)
+              Group Key: b.venue_id
+              Buffers: shared hit=13388
+              ->  Sort  (cost=6417.99..6465.05 rows=18824 width=14) (actual time=108.212..111.936 rows=40927 loops=1)
+                    Output: b.venue_id, bs.slot_id, b.booking_type, v.capacity
+                    Sort Key: b.venue_id, bs.slot_id
+                    Sort Method: quicksort  Memory: 2815kB
+                    Buffers: shared hit=13388
+                    ->  Hash Join  (cost=2527.73..5081.46 rows=18824 width=14) (actual time=35.172..79.088 rows=40927 loops=1)
+                          Output: b.venue_id, bs.slot_id, b.booking_type, v.capacity
+                          Inner Unique: true
+                          Hash Cond: (b.venue_id = v.venue_id)
+                          Buffers: shared hit=13388
+                          ->  Hash Join  (cost=2525.71..5025.38 rows=18824 width=10) (actual time=35.097..69.157 rows=40927 loops=1)
+                                Output: b.venue_id, b.booking_type, bs.slot_id
+                                Hash Cond: (b.booking_id = bs.booking_id)
+                                Buffers: shared hit=13387
+                                ->  Index Only Scan using ix_booking_active_venue_cover_role4 on role4_bench."Booking" b  (cost=0.29..2059.04 rows=67383 width=10) (actual time=0.025..9.788 rows=67800 loops=1)
+                                      Output: b.venue_id, b.booking_id, b.booking_type
+                                      Heap Fetches: 0
+                                      Buffers: shared hit=262
+                                ->  Hash  (cost=2211.15..2211.15 rows=25142 width=8) (actual time=34.945..34.947 rows=54943 loops=1)
+                                      Output: bs.slot_id, bs.booking_id
+                                      Buckets: 65536 (originally 32768)  Batches: 1 (originally 1)  Memory Usage: 2659kB
+                                      Buffers: shared hit=13125
+                                      ->  Nested Loop  (cost=0.71..2211.15 rows=25142 width=8) (actual time=0.079..24.191 rows=54943 loops=1)
+                                            Output: bs.slot_id, bs.booking_id
+                                            Buffers: shared hit=13125
+                                            ->  Nested Loop  (cost=0.29..98.72 rows=1947 width=4) (actual time=0.025..1.166 rows=4320 loops=1)
+                                                  Output: s.slot_id
+                                                  Buffers: shared hit=24
+                                                  ->  CTE Scan on params p  (cost=0.00..0.02 rows=1 width=8) (actual time=0.001..0.003 rows=1 loops=1)
+                                                        Output: p.date_from, p.date_to
+                                                  ->  Index Only Scan using ix_timeslot_date_cover_role4 on role4_bench."TimeSlot" s  (cost=0.29..79.23 rows=1947 width=8) (actual time=0.022..0.706 rows=4320 loops=1)
+                                                        Output: s.slot_date, s.start_time, s.slot_id, s.bookable
+                                                        Index Cond: ((s.slot_date >= p.date_from) AND (s.slot_date <= p.date_to))
+                                                        Heap Fetches: 0
+                                                        Buffers: shared hit=24
+                                            ->  Index Only Scan using ix_bookingslot_slot_cover_role4 on role4_bench."BookingSlot" bs  (cost=0.42..0.89 rows=19 width=8) (actual time=0.002..0.004 rows=13 loops=4320)
+                                                  Output: bs.slot_id, bs.booking_id
+                                                  Index Cond: (bs.slot_id = s.slot_id)
+                                                  Heap Fetches: 0
+                                                  Buffers: shared hit=13101
+                          ->  Hash  (cost=1.45..1.45 rows=45 width=6) (actual time=0.054..0.054 rows=45 loops=1)
+                                Output: v.capacity, v.venue_id
+                                Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on role4_bench."Venue" v  (cost=0.00..1.45 rows=45 width=6) (actual time=0.039..0.045 rows=45 loops=1)
+                                      Output: v.capacity, v.venue_id
+                                      Buffers: shared hit=1
+        ->  Hash  (cost=1333.27..1333.27 rows=315 width=56) (actual time=60.040..60.046 rows=45 loops=1)
+              Output: a.venue_name, a.type_name, a.capacity, a.bookable_half_hours, a.seat_half_hours_available, a.venue_id
+              Buckets: 1024  Batches: 1  Memory Usage: 13kB
+              Buffers: shared hit=26
+              ->  Subquery Scan on a  (cost=1325.40..1333.27 rows=315 width=56) (actual time=59.986..60.012 rows=45 loops=1)
+                    Output: a.venue_name, a.type_name, a.capacity, a.bookable_half_hours, a.seat_half_hours_available, a.venue_id
+                    Buffers: shared hit=26
+                    ->  HashAggregate  (cost=1325.40..1330.12 rows=315 width=56) (actual time=59.985..60.004 rows=45 loops=1)
+                          Output: v_1.venue_id, v_1.venue_name, rt.type_name, v_1.capacity, count(*), (count(*) * (v_1.capacity)::bigint)
+                          Group Key: v_1.venue_id, rt.type_name
+                          Batches: 1  Memory Usage: 37kB
+                          Buffers: shared hit=26
+                          ->  Nested Loop  (cost=1.46..887.40 rows=58400 width=40) (actual time=0.097..23.344 rows=129600 loops=1)
+                                Output: v_1.venue_id, rt.type_name, v_1.venue_name, v_1.capacity
+                                Buffers: shared hit=26
+                                ->  Nested Loop  (cost=1.16..3.26 rows=45 width=48) (actual time=0.063..0.150 rows=45 loops=1)
+                                      Output: v_1.venue_id, v_1.venue_name, v_1.capacity, rt.type_name, p_1.date_from, p_1.date_to
+                                      Buffers: shared hit=2
+                                      ->  CTE Scan on params p_1  (cost=0.00..0.02 rows=1 width=8) (actual time=0.007..0.009 rows=1 loops=1)
+                                            Output: p_1.date_from, p_1.date_to
+                                      ->  Hash Join  (cost=1.16..2.79 rows=45 width=40) (actual time=0.055..0.127 rows=45 loops=1)
+                                            Output: v_1.venue_id, v_1.venue_name, v_1.capacity, rt.type_name
+                                            Inner Unique: true
+                                            Hash Cond: (v_1.type_id = rt.type_id)
+                                            Buffers: shared hit=2
+                                            ->  Seq Scan on role4_bench."Venue" v_1  (cost=0.00..1.45 rows=45 width=28) (actual time=0.025..0.045 rows=45 loops=1)
+                                                  Output: v_1.venue_id, v_1.type_id, v_1.venue_name, v_1.capacity
+                                                  Buffers: shared hit=1
+                                            ->  Hash  (cost=1.07..1.07 rows=7 width=16) (actual time=0.020..0.021 rows=7 loops=1)
+                                                  Output: rt.type_name, rt.type_id
+                                                  Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                  Buffers: shared hit=1
+                                                  ->  Seq Scan on role4_bench."ResourceType" rt  (cost=0.00..1.07 rows=7 width=16) (actual time=0.012..0.014 rows=7 loops=1)
+                                                        Output: rt.type_name, rt.type_id
+                                                        Buffers: shared hit=1
+                                ->  Memoize  (cost=0.30..79.24 rows=1298 width=4) (actual time=0.001..0.174 rows=2880 loops=45)
+                                      Output: s_1.slot_date
+                                      Cache Key: p_1.date_from, p_1.date_to
+                                      Cache Mode: binary
+                                      Hits: 44  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 102kB
+                                      Buffers: shared hit=24
+                                      ->  Index Only Scan using ix_timeslot_date_cover_role4 on role4_bench."TimeSlot" s_1  (cost=0.29..79.23 rows=1298 width=4) (actual time=0.029..0.867 rows=2880 loops=1)
+                                            Output: s_1.slot_date
+                                            Index Cond: ((s_1.slot_date >= p_1.date_from) AND (s_1.slot_date <= p_1.date_to))
+                                            Filter: s_1.bookable
+                                            Rows Removed by Filter: 1440
+                                            Heap Fetches: 0
+                                            Buffers: shared hit=24
+Planning:
+  Buffers: shared hit=90
+Planning Time: 7.871 ms
+Execution Time: 186.880 ms
+
+==============================================================================
+Q3: Waitlist pressure and conversion
+==============================================================================
+Sort  (cost=2664.13..2664.92 rows=315 width=166) (actual time=32.616..32.625 rows=45 loops=1)
+  Output: v.venue_name, rt.type_name, ((ceil(((v.capacity)::numeric * 0.20)))::integer), (count(*) FILTER (WHERE (w."position" IS NOT NULL))), (max(w."position") FILTER (WHERE (w."position" IS NOT NULL))), (round(avg((EXTRACT(epoch FROM (now() - (w.joined_at)::timestamp with time zone)) / 3600.0)) FILTER (WHERE (w."position" IS NOT NULL)), 2)), (count(*) FILTER (WHERE (w.promoted_at IS NOT NULL))), (count(*)), (round(((100.0 * (count(*) FILTER (WHERE (w.promoted_at IS NOT NULL)))::numeric) / (NULLIF(count(*), 0))::numeric), 2)), (round(avg((EXTRACT(epoch FROM (w.promoted_at - w.joined_at)) / 3600.0)) FILTER (WHERE (w.promoted_at IS NOT NULL)), 2)), v.capacity
+  Sort Key: (count(*) FILTER (WHERE (w."position" IS NOT NULL))) DESC, (round(((100.0 * (count(*) FILTER (WHERE (w.promoted_at IS NOT NULL)))::numeric) / (NULLIF(count(*), 0))::numeric), 2)), v.venue_name
+  Sort Method: quicksort  Memory: 30kB
+  Buffers: shared hit=980
+  ->  HashAggregate  (cost=2636.88..2651.06 rows=315 width=166) (actual time=32.338..32.527 rows=45 loops=1)
+        Output: v.venue_name, rt.type_name, (ceil(((v.capacity)::numeric * 0.20)))::integer, count(*) FILTER (WHERE (w."position" IS NOT NULL)), max(w."position") FILTER (WHERE (w."position" IS NOT NULL)), round(avg((EXTRACT(epoch FROM (now() - (w.joined_at)::timestamp with time zone)) / 3600.0)) FILTER (WHERE (w."position" IS NOT NULL)), 2), count(*) FILTER (WHERE (w.promoted_at IS NOT NULL)), count(*), round(((100.0 * (count(*) FILTER (WHERE (w.promoted_at IS NOT NULL)))::numeric) / (NULLIF(count(*), 0))::numeric), 2), round(avg((EXTRACT(epoch FROM (w.promoted_at - w.joined_at)) / 3600.0)) FILTER (WHERE (w.promoted_at IS NOT NULL)), 2), v.capacity
+        Group Key: v.venue_name, rt.type_name, v.capacity
+        Batches: 1  Memory Usage: 93kB
+        Buffers: shared hit=977
+        ->  Hash Join  (cost=273.16..2381.93 rows=5999 width=58) (actual time=3.296..26.817 rows=6000 loops=1)
+              Output: v.venue_name, rt.type_name, v.capacity, w."position", w.joined_at, w.promoted_at
+              Inner Unique: true
+              Hash Cond: (v.type_id = rt.type_id)
+              Buffers: shared hit=977
+              ->  Hash Join  (cost=272.00..2355.49 rows=5999 width=46) (actual time=3.262..25.514 rows=6000 loops=1)
+                    Output: w."position", w.joined_at, w.promoted_at, v.venue_name, v.capacity, v.type_id
+                    Inner Unique: true
+                    Hash Cond: (w.venue_id = v.venue_id)
+                    Buffers: shared hit=976
+                    ->  Hash Join  (cost=269.99..2336.25 rows=5999 width=22) (actual time=3.231..23.932 rows=6000 loops=1)
+                          Output: w."position", w.joined_at, w.promoted_at, w.venue_id
+                          Inner Unique: true
+                          Hash Cond: (b.booking_id = w.booking_id)
+                          Buffers: shared hit=975
+                          ->  Seq Scan on role4_bench."Booking" b  (cost=0.00..1830.00 rows=90000 width=4) (actual time=0.012..6.899 rows=90000 loops=1)
+                                Output: b.booking_id, b.user_id, b.venue_id, b.booking_type, b.approval_result, b.status, b.created_at, b.slot_range
+                                Buffers: shared hit=930
+                          ->  Hash  (cost=195.00..195.00 rows=5999 width=26) (actual time=3.179..3.180 rows=6000 loops=1)
+                                Output: w."position", w.joined_at, w.promoted_at, w.booking_id, w.venue_id
+                                Buckets: 8192  Batches: 1  Memory Usage: 381kB
+                                Buffers: shared hit=45
+                                ->  Seq Scan on role4_bench."Waitlist" w  (cost=0.00..195.00 rows=5999 width=26) (actual time=0.013..1.962 rows=6000 loops=1)
+                                      Output: w."position", w.joined_at, w.promoted_at, w.booking_id, w.venue_id
+                                      Filter: ((w.joined_at < CURRENT_TIMESTAMP) AND (w.joined_at >= ((CURRENT_DATE - 180))::timestamp without time zone))
+                                      Buffers: shared hit=45
+                    ->  Hash  (cost=1.45..1.45 rows=45 width=28) (actual time=0.023..0.024 rows=45 loops=1)
+                          Output: v.venue_name, v.capacity, v.venue_id, v.type_id
+                          Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on role4_bench."Venue" v  (cost=0.00..1.45 rows=45 width=28) (actual time=0.007..0.013 rows=45 loops=1)
+                                Output: v.venue_name, v.capacity, v.venue_id, v.type_id
+                                Buffers: shared hit=1
+              ->  Hash  (cost=1.07..1.07 rows=7 width=16) (actual time=0.024..0.025 rows=7 loops=1)
+                    Output: rt.type_name, rt.type_id
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on role4_bench."ResourceType" rt  (cost=0.00..1.07 rows=7 width=16) (actual time=0.016..0.017 rows=7 loops=1)
+                          Output: rt.type_name, rt.type_id
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=113
+Planning Time: 8.702 ms
+Execution Time: 32.939 ms
+
+==============================================================================
+Q4: Booking lifecycle by resource type
+==============================================================================
+Sort  (cost=5419.50..5419.52 rows=7 width=248) (actual time=175.918..175.923 rows=7 loops=1)
+  Output: rt.type_name, (count(*)), (round(avg((EXTRACT(epoch FROM (upper(b.slot_range) - lower(b.slot_range))) / 3600.0)), 2)), (round(avg((EXTRACT(epoch FROM (lower(b.slot_range) - b.created_at)) / 3600.0)), 2)), (round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Cancelled'::booking_status)))::numeric) / (count(*))::numeric), 2)), (round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Waitlisted'::booking_status)))::numeric) / (count(*))::numeric), 2)), (round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Promoted'::booking_status)))::numeric) / (count(*))::numeric), 2)), (round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Completed'::booking_status)))::numeric) / (count(*))::numeric), 2)), (round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Confirmed'::booking_status)))::numeric) / (count(*))::numeric), 2)), rt.type_id
+  Sort Key: (count(*)) DESC, rt.type_name
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=391
+  ->  HashAggregate  (cost=5418.83..5419.41 rows=7 width=248) (actual time=175.868..175.905 rows=7 loops=1)
+        Output: rt.type_name, count(*), round(avg((EXTRACT(epoch FROM (upper(b.slot_range) - lower(b.slot_range))) / 3600.0)), 2), round(avg((EXTRACT(epoch FROM (lower(b.slot_range) - b.created_at)) / 3600.0)), 2), round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Cancelled'::booking_status)))::numeric) / (count(*))::numeric), 2), round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Waitlisted'::booking_status)))::numeric) / (count(*))::numeric), 2), round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Promoted'::booking_status)))::numeric) / (count(*))::numeric), 2), round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Completed'::booking_status)))::numeric) / (count(*))::numeric), 2), round(((100.0 * (count(*) FILTER (WHERE (b.status = 'Confirmed'::booking_status)))::numeric) / (count(*))::numeric), 2), rt.type_id
+        Group Key: rt.type_id
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=391
+        ->  Hash Join  (cost=3.60..2773.66 rows=46003 width=50) (actual time=0.142..64.648 rows=45971 loops=1)
+              Output: rt.type_id, rt.type_name, b.slot_range, b.created_at, b.status
+              Inner Unique: true
+              Hash Cond: (v.type_id = rt.type_id)
+              Buffers: shared hit=386
+              ->  Hash Join  (cost=2.44..2578.63 rows=46003 width=36) (actual time=0.094..44.120 rows=45971 loops=1)
+                    Output: b.slot_range, b.created_at, b.status, v.type_id
+                    Inner Unique: true
+                    Hash Cond: (b.venue_id = v.venue_id)
+                    Buffers: shared hit=385
+                    ->  Index Only Scan using ix_booking_created_cover_role4 on role4_bench."Booking" b  (cost=0.43..2444.49 rows=46003 width=36) (actual time=0.049..20.090 rows=45971 loops=1)
+                          Output: b.created_at, b.booking_id, b.venue_id, b.status, b.booking_type, b.slot_range
+                          Index Cond: ((b.created_at >= (CURRENT_DATE - 90)) AND (b.created_at < (CURRENT_DATE + 1)))
+                          Heap Fetches: 0
+                          Buffers: shared hit=384
+                    ->  Hash  (cost=1.45..1.45 rows=45 width=4) (actual time=0.035..0.036 rows=45 loops=1)
+                          Output: v.venue_id, v.type_id
+                          Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on role4_bench."Venue" v  (cost=0.00..1.45 rows=45 width=4) (actual time=0.010..0.019 rows=45 loops=1)
+                                Output: v.venue_id, v.type_id
+                                Buffers: shared hit=1
+              ->  Hash  (cost=1.07..1.07 rows=7 width=16) (actual time=0.036..0.037 rows=7 loops=1)
+                    Output: rt.type_name, rt.type_id
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on role4_bench."ResourceType" rt  (cost=0.00..1.07 rows=7 width=16) (actual time=0.021..0.023 rows=7 loops=1)
+                          Output: rt.type_name, rt.type_id
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=24
+Planning Time: 0.588 ms
+Execution Time: 176.021 ms
+
