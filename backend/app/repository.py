@@ -113,8 +113,18 @@ def cancel_booking(cur, booking_id: int, user_id: str) -> str:
 # ---------- 查询 ----------
 
 def my_bookings(cur, user_id: str) -> list[dict[str, Any]]:
+    # slot_range 是 TSRANGE：psycopg2 返回 Range 对象，Pydantic 用 str 接会 500。
+    # 显式 ::text 转换，这是 Part 5 前端联调确认的补丁。
     cur.execute(
-        "SELECT * FROM v_user_bookings WHERE user_id = %s ORDER BY created_at DESC",
+        """
+        SELECT booking_id, user_id, name, venue_name, type_name,
+               booking_type::text AS booking_type, status::text AS status,
+               slot_range::text AS slot_range,
+               created_at, waitlist_position
+        FROM v_user_bookings
+        WHERE user_id = %s
+        ORDER BY created_at DESC
+        """,
         (user_id,),
     )
     return cur.fetchall()
@@ -131,7 +141,8 @@ def my_waitlist(cur, user_id: str) -> list[dict[str, Any]]:
 def my_notifications(cur, user_id: str) -> list[dict[str, Any]]:
     cur.execute(
         """
-        SELECT notification_id, user_id, venue_name, booking_time, reason, created_at
+        SELECT notification_id, user_id, venue_name,
+               booking_time::text AS booking_time, reason, created_at
         FROM "NotificationList"
         WHERE user_id = %s
         ORDER BY created_at DESC

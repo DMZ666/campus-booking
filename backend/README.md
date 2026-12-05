@@ -52,6 +52,8 @@ pip install -r requirements.txt
 
 # 2. 配置连接
 cp .env.example .env   # 修改 DB_PASSWORD 等
+# config.py 用 python-dotenv 自动读取 backend/.env，无需手动 export。
+# 若 shell 里已 export DB_*，则以 shell 环境变量为准（override=False）。
 
 # 3. 启动服务
 uvicorn app.main:app --reload --port 8000

@@ -42,7 +42,8 @@ def translate_db_error(exc: Exception) -> ApiError:
         ("cannot span two days", "CROSS_DAY", "单次预约不能跨天"),
         ("hour- or half-hour aligned", "BAD_ALIGNMENT", "起止时间必须对齐到整点或半点"),
         ("without approval", "NOT_APPROVED", "团体预约未获批准"),
-        ("at least 3 days ahead", "LEAD_TIME", "团体预约需至少提前 3 天"),
+        # 团体提前 3 天是 CHECK 约束，PG 报的是约束名，不是自然语言文案
+        ("booking_group_3_days_ahead", "LEAD_TIME", "团体预约需至少提前 3 天"),
         ("violates check constraint", "CHECK_FAILED", "违反数据库约束，请检查输入"),
         ("foreign key constraint", "FK_FAILED", "引用的场地或用户不存在"),
     ]

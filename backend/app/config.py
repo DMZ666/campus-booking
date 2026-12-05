@@ -7,6 +7,15 @@
 import os
 from dataclasses import dataclass
 
+from dotenv import load_dotenv
+
+# 让项目根目录的 .env 真正生效：原来只读 shell 环境变量，
+# 复制 .env.example 为 .env 后仍不生效。override=False：已 export 的变量优先。
+load_dotenv(
+    dotenv_path=os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"),
+    override=False,
+)
+
 
 @dataclass(frozen=True)
 class Settings:
