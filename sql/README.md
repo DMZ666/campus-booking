@@ -2,7 +2,7 @@
 
 Deliverables of the database implementation part: schema, triggers, demo
 data, views and a regression test suite. Run order: `01` → `02` → `03` →
-`04` → `05` (see [Quick start](../README.md#quick-start-database)).
+`04` → `05` (see [Database quick start](../README.md)).
 
 ## Structure
 
