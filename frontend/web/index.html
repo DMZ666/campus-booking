@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusBook — Resource Reservation System</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" onclick="App.go('home')">
+      <span class="brand-mark">CB</span>
+      <span class="brand-text">CampusBook<small>Resource Reservation</small></span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="userbox">
+      <label for="user-select">Demo identity</label>
+      <select id="user-select" onchange="App.setUser(this.value)"></select>
+    </div>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <footer class="footer">
+    <span id="api-status" class="status-dot">Connecting to API…</span>
+    <span>Campus Resource Reservation System · Database Course Project</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modal" class="modal-backdrop" hidden></div>
+
+  <div id="file-warning" class="file-warning" hidden>
+    <div class="card">
+      <h2>Open this page through the local server</h2>
+      <p>You opened <code>index.html</code> directly from disk (<code>file://</code>).
+         Browsers block API requests from local files, so the page cannot load any data.</p>
+      <ol>
+        <li>Go back to the <code>part5</code> folder and double-click <code>start_demo.bat</code>,
+            or run <code>python server.py</code> in a terminal.</li>
+        <li>Read the address printed in the terminal (on this machine it is
+            <code>http://127.0.0.1:8081</code> because port 8080 is occupied).</li>
+        <li>Open that address in your browser — do <strong>not</strong> double-click <code>index.html</code>.</li>
+      </ol>
+      <p><a class="btn primary" href="http://127.0.0.1:8081/">Open http://127.0.0.1:8081</a></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (location.protocol === 'file:') {
+        document.getElementById('file-warning').hidden = false;
+        document.getElementById('view').hidden = true;
+        document.querySelector('.topbar').hidden = true;
+        document.querySelector('.footer').hidden = true;
+        return;
+      }
+      var api = document.createElement('script');
+      api.src = 'assets/api.js'; api.async = false;
+      var app = document.createElement('script');
+      app.src = 'assets/app.js'; app.async = false;
+      document.body.appendChild(api);
+      document.body.appendChild(app);
+    })();
+  </script>
+</body>
+</html>
