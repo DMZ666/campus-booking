@@ -51,9 +51,9 @@ the test suite — shares the exact same rule set.
 | `sql/` | Database implementation: `01_schema.sql`, `02_triggers.sql`, `03_seed_demo.sql`, `04_views.sql`, `05_tests.sql` | ② database implementation |
 | `docs/` | Requirement & design docs: `demand.md`, entities & relations, ER diagram, relational schema, functional dependencies, BCNF normalization | ① requirements & design |
 | `backend/` | FastAPI backend & transaction layer (parameterized SQL, explicit transaction boundaries, SQL-injection & concurrency demos) | ③ backend & transactions |
-| `part4_query_optimization/` | Analytics queries & index tuning | ④ query optimization |
-| `part5_frontend/` | Frontend presentation layer | ⑤ frontend |
-| `part6_report/` | Final report & datasets | ⑥ report & datasets |
+| `query_optimization/` | Analytics queries & index tuning | ④ query optimization |
+| `frontend/` | Frontend presentation layer | ⑤ frontend |
+| `report/` | Final report, synthetic datasets & parallel benchmarks | ⑥ report, datasets & benchmarks |
 
 ## Design documents (①)
 
@@ -106,7 +106,7 @@ uvicorn app.main:app --reload --port 8000
 |---|---|---|---|---|
 | ① Requirements analysis, ER model, functional dependencies & BCNF decomposition | **Ziang Zhang** | 72640330 | Mathematics and Applied Mathematics | [@ZZA725](https://github.com/ZZA725) |
 | ② DDL & integrity constraints, waitlist-promotion triggers, views | **Minzhi Dong** | 72642220 | Information Security | [@DMZ666](https://github.com/DMZ666) |
-| ③ Business logic, parameterized queries, transaction boundaries | **Wei Ding** | 72642163 | Mathematics and Applied Mathematics | [@alyssa6520](https://github.com/alyssa6520) |
+| ③ Business logic, parameterized queries, transaction boundaries & lost-update resolution | **Wei Ding** | 72642163 | Mathematics and Applied Mathematics | [@alyssa6520](https://github.com/alyssa6520) |
 | ④ Analytical queries, indexes & execution-plan analysis | **Yuru Zeng** | 72642034 | Environmental Science | [@Zero-tech-create](https://github.com/Zero-tech-create) |
 | ⑤ Demo interface, demo script & presentation flow | **Zengyu Tian** | 72642243 | Information Countermeasure Technology | [@Colleen022](https://github.com/Colleen022) |
-| ⑥ Synthetic datasets, parallel benchmarks, report consolidation | **Xin Xie** | 72642311 | Statistics | [@apodidae-ani](https://github.com/apodidae-ani) |
+| ⑥ Synthetic datasets, parallel benchmarks & report consolidation and proofreading | **Xin Xie** | 72642311 | Statistics | [@apodidae-ani](https://github.com/apodidae-ani) |
